@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REYI AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #02080e;
+    color: #dffaff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 15px;
+    background: radial-gradient(circle, #082333, #02080e 75%);
+    overflow: hidden;
+}
+
+.top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #62dcff;
+}
+
+.status {
+    color: #42ffb0;
+}
+
+/* HUD STAGE */
+
+.hud {
+    width: 100%;
+    max-width: 430px;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+}
+
+.hud img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* Stationary background and REYI logo */
+
+.base {
+    z-index: 1;
+}
+
+/* Independent ring layers */
+
+.ring {
+    z-index: 2;
+    transform-origin: 50% 50%;
+    will-change: transform;
+}
+
+.outer {
+    animation: rotateClockwise 50s linear infinite;
+}
+
+.ticks {
+    animation: rotateCounter 35s linear infinite;
+}
+
+.blue {
+    animation: rotateClockwise 25s linear infinite;
+}
+
+.inner {
+    animation: rotateCounter 18s linear infinite;
+}
+
+.dotted {
+    animation: rotateClockwise 12s linear infinite;
+}
+
+/* FOUR MODES */
+
+/* IDLE */
+
+.hud.idle .ring {
+    filter: brightness(1);
+}
+
+/* LISTENING */
+
+.hud.listening .ring {
+    filter: brightness(1.5) drop-shadow(0 0 5px #00eaff);
+}
+
+.hud.listening .outer {
+    animation-duration: 25s;
+}
+
+.hud.listening .blue {
+    animation-duration: 12s;
+}
+
+/* THINKING */
+
+.hud.thinking .ring {
+    filter: brightness(1.4) drop-shadow(0 0 8px #008cff);
+}
+
+.hud.thinking .outer {
+    animation-duration: 18s;
+}
+
+.hud.thinking .ticks {
+    animation-duration: 12s;
+}
+
+.hud.thinking .blue {
+    animation-duration: 9s;
+}
+
+.hud.thinking .inner {
+    animation-duration: 7s;
+}
+
+.hud.thinking .dotted {
+    animation-duration: 5s;
+}
+
+/* SPEAKING */
+
+.hud.speaking .ring {
+    filter: brightness(1.6) drop-shadow(0 0 10px #00fff0);
+    animation-duration: 7s;
+}
+
+.hud.speaking .base {
+    animation: coreGlow 1s ease-in-out infinite alternate;
+}
+
+/* ROTATION ANIMATIONS */
+
+@keyframes rotateClockwise {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rotateCounter {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+@keyframes coreGlow {
+    from {
+        filter: brightness(1);
+    }
+    to {
+        filter: brightness(1.4);
+    }
+}
+
+/* BOTTOM */
+
+.bottom {
+    width: 100%;
+    text-align: center;
+}
+
+#systemStatus {
+    color: #65eaff;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+button {
+    background: transparent;
+    border: 1px solid #00dfff;
+    color: #c9faff;
+    padding: 14px 25px;
+    margin: 5px;
+    border-radius: 4px;
+    letter-spacing: 2px;
+    font-size: 10px;
+}
+
+button:active {
+    background: #00dfff33;
+}
+
+.modes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.footer {
+    font-size: 9px;
+    color: #477786;
+    letter-spacing: 2px;
+    margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ring, .base {
+        animation-play-state: paused !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="top">
+        <span>REYI SYSTEMS</span>
+        <span class="status">● ONLINE</span>
+    </div>
+
+    <div class="hud idle" id="hud">
+
+        <!-- Stationary layer -->
+        <img class="base"
+             src="assets/layers/reyi_base.webp"
+             alt="REYI Core">
+
+        <!-- Independently rotating rings -->
+        <img class="ring outer"
+             src="assets/layers/outer_ring.webp"
+             alt="">
+
+        <img class="ring ticks"
+             src="assets/layers/tick_ring.webp"
+             alt="">
+
+        <img class="ring blue"
+             src="assets/layers/blue_ring.webp"
+             alt="">
+
+        <img class="ring inner"
+             src="assets/layers/inner_ring.webp"
+             alt="">
+
+        <img class="ring dotted"
+             src="assets/layers/dotted_ring.webp"
+             alt="">
+
+    </div>
+
+    <div class="bottom">
+
+        <div id="systemStatus">SYSTEM STANDBY</div>
+
+        <button onclick="setMode('listening')">
+            ACTIVATE
+        </button>
+
+        <div class="modes">
+            <button onclick="setMode('idle')">IDLE</button>
+            <button onclick="setMode('listening')">LISTEN</button>
+            <button onclick="setMode('thinking')">THINK</button>
+            <button onclick="setMode('speaking')">SPEAK</button>
+        </div>
+
+        <div class="footer">
+            REYI PERSONAL AI // V1.0
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function setMode(mode) {
+
+    const hud = document.getElementById("hud");
+    const status = document.getElementById("systemStatus");
+
+    hud.className = "hud " + mode;
+
+    const messages = {
+        idle: "SYSTEM STANDBY",
+        listening: "LISTENING...",
+        thinking: "PROCESSING...",
+        speaking: "REYI SPEAKING..."
+    };
+
+    status.innerText = messages[mode];
+}
+</script>
+
+</body>
+</html>
